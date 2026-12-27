@@ -73,13 +73,13 @@ app.post('/twiml', (req, res) => {
   const connect = response.connect();
   connect.conversationRelay({
     url: `wss://${DOMAIN}/ws`,
-    welcomeGreeting: "Thanks for calling Owl Air! I'm Hoot. I can help with flight status, baggage policy, loyalty points, or booking changes. Which of those can I help you with?",
+    welcomeGreeting: "Hello! Thanks for calling. I'm your 24/7 AI receptionist and dispatcher. How can I help you today?",
     ttsProvider: 'ElevenLabs',
     transcriptionProvider: 'Deepgram',
     speechModel: 'nova-3-general',
     eotThreshold: '0.8',
     ignoreBackchannel: 'true',
-    hints: 'Owl Air, loyalty points, baggage, carry-on, check-in, boarding pass',
+    hints: 'appointment, booking, dispatch, schedule, receptionist, callback',
     interruptible: 'any',
     interruptSensitivity: 'medium',
     elevenlabsTextNormalization: 'auto',
@@ -110,7 +110,7 @@ app.ws('/ws', async (ws, req) => {
       } else if (msg_type === 'interrupt') {
         const spoken = data.utteranceUntilInterrupt || '';
         console.log(`[${call_sid}] Interrupted after: '${spoken}'`);
-        if (messages.length > 0 && messages[messages.length - 1].role === 'assistant') {
+        if (messages.length > 0 && messages[messages.length - 1].rol === 'assistant') {
           messages.pop();
         }
       } else if (msg_type === 'error') {
