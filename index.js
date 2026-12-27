@@ -56,20 +56,30 @@ const TOOLS = [
   },
 ];
 
-async function execute_toolCall(name, args) {
-  if (name === 'log_call_to_sheet') {
-    // Optional: POST `args` to a Google Apps Script Web App or webhook URL in process.env.SHEETS_WEBHOOK_URL
-    console.log('[Sheets] Logged call:', JSON.stringify(args));
-    return `Logged call for ${args.caller_name} (${args.urgency || 'normal'} priority).`;
-  }
+  try {
+    if (name === 'log_call_to_sheet') {
 
-  if (name === 'schedule_appointment') {
-    // Optional: Connect Google Calendar API or webhook in process.env.CALENDAR_WEBHOOK_URL
-    console.log('[Calendar] Scheduled:', JSON.stringify(args));
-    return `Appointment request noted for ${args.caller_name} around ${args.preferred_time}.`;
-  }
+      if (!args.caller_name || !args.reason) {
+        return "Missing required caller name or reason.";
+      }
+      console.log('[Sheets] Logged call:', JSON.stringify(args));
+      return `Logged call for ${args.caller_name} (${args.urgency || 'normal'} priority).`;
 
-  return 'Unknown tool.';
+    }
+
+    if (name === 'schedule_appointment') {
+      if (!args.caller_name || !args.preferred_time) {
+        return "Missing required caller name or preferred time.";
+      }
+      console.log('[Calendar] Scheduled:', JSON.stringify(args));
+      return `Appointment noted for ${args.caller_name} around ${args.preferred_time}.`;
+    }
+
+    return "Unknown tool.";
+  } catch (error) {
+    console.error(`Error executing tool ${name}:`, error);
+    return "Sorry, I ran into an issue processing that step. Let me assist you directly.";
+  }
 }
 
 app.post('/twiml', (req, res) => {
